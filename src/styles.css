@@ -514,3 +514,462 @@ button:not(:disabled):hover {
     min-height: 43px;
   }
 }
+
+/* ========== 双触持片 / 夹具反馈 ========== */
+.hold-hud {
+  position: absolute;
+  top: 13px;
+  right: 13px;
+  max-width: 62%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px 10px;
+  padding: 7px 10px;
+  font-size: 11px;
+  line-height: 1.35;
+  color: #e3eccf;
+  background: #252e24e8;
+  border: 1px solid #46523f;
+  border-radius: 5px;
+  pointer-events: none;
+  z-index: 3;
+}
+.hold-hud-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #d9ee98;
+}
+.hold-hud-strong {
+  color: #bfe8c9;
+  font-weight: 700;
+}
+.hold-hud-warn {
+  color: #ffb454;
+  font-weight: 700;
+}
+.hold-hud-bad {
+  color: #ff8a7a;
+  font-weight: 700;
+}
+.hold-panel .section-heading span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.hold-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.hold-dot-ok {
+  background: #5b7c2c;
+}
+.hold-dot-warn {
+  background: #d08a3c;
+}
+.hold-dot-idle {
+  background: #7c8265;
+}
+.hold-legal {
+  color: #4b6344;
+}
+.hold-illegal {
+  color: #b04a36;
+}
+.hold-summary {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  color: #43573e;
+  margin-bottom: 10px;
+}
+.grip-list {
+  list-style: none;
+  display: grid;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.grip-empty {
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--muted);
+  border: 1px dashed var(--line);
+  border-radius: 4px;
+  padding: 10px 11px;
+  background: #ececdf;
+}
+.grip-row {
+  border: 1px solid #c6cab8;
+  border-left: 3px solid #6f9c63;
+  border-radius: 4px;
+  padding: 8px 10px;
+  background: var(--paper);
+}
+.grip-row.is-slip {
+  border-left-color: #d08a3c;
+  background: #f7efe2;
+}
+.grip-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.grip-side {
+  font-size: 13px;
+  font-weight: 700;
+  color: #2c3d2a;
+}
+.grip-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.state-grip {
+  color: #3c6b3f;
+  background: #dcebd2;
+}
+.state-slip {
+  color: #9a5a17;
+  background: #f6e2c4;
+}
+.grip-meta {
+  margin-top: 4px;
+  font: 10px/1.5 "IBM Plex Mono", monospace;
+  color: var(--muted);
+  word-break: break-all;
+}
+.slip-bar {
+  margin-top: 6px;
+  height: 4px;
+  border-radius: 2px;
+  background: #dddfd0;
+  overflow: hidden;
+}
+.slip-bar i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #e8c46a, #d08a3c);
+  transition: width 0.12s linear;
+}
+.clamp-status {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+  border: 1px solid #c6cab8;
+  border-radius: 4px;
+  padding: 9px 10px;
+  margin-bottom: 12px;
+  background: var(--paper);
+  color: #40563f;
+}
+.clamp-status strong {
+  display: block;
+  font-size: 12px;
+}
+.clamp-status small {
+  display: block;
+  margin-top: 3px;
+  font-size: 11px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.clamp-status .clamp-coord {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 10px;
+}
+.clamp-touching {
+  border-color: #d8bf7e;
+  background: #f6efdc;
+}
+.clamp-clamped {
+  border-color: #d08a3c;
+  background: #f8ecdc;
+}
+.live-log {
+  margin-bottom: 12px;
+  border-top: 1px solid var(--line);
+  padding-top: 9px;
+}
+.live-log summary,
+.trace-details summary {
+  font-size: 11px;
+  font-weight: 700;
+  color: #4b6344;
+  cursor: pointer;
+  user-select: none;
+  margin-bottom: 7px;
+}
+.step-log {
+  list-style: none;
+  display: grid;
+  gap: 4px;
+  max-height: 168px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+.step-row {
+  display: grid;
+  grid-template-columns: 30px 1fr;
+  gap: 4px 7px;
+  align-items: baseline;
+  font-size: 10.5px;
+  line-height: 1.5;
+  border-bottom: 1px dotted #d4d7c6;
+  padding-bottom: 3px;
+}
+.step-seq {
+  font-family: "IBM Plex Mono", monospace;
+  color: #7c8265;
+}
+.step-title {
+  color: #3c4a38;
+  min-width: 0;
+}
+.step-meta {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+.step-row .step-title + .step-meta {
+  grid-column: 2;
+}
+.tag-clamp,
+.tag-touch,
+.tag-slip,
+.tag-grip {
+  font-style: normal;
+  font-size: 10px;
+  padding: 0 5px;
+  border-radius: 3px;
+  white-space: nowrap;
+}
+.tag-clamp {
+  color: #8a4a12;
+  background: #f3d9b8;
+}
+.tag-touch {
+  color: #7a6420;
+  background: #efe4c2;
+}
+.tag-slip {
+  color: #9a5a17;
+  background: #f6e2c4;
+}
+.tag-grip {
+  color: #3c6b3f;
+  background: #dcebd2;
+}
+.live .step-row .step-title {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.gesture-run {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 10px;
+}
+.gesture-run-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 0 13px;
+  border: 1px solid #33432b;
+  border-radius: 4px;
+  background: #354835;
+  color: #f4f8e9;
+  font-size: 12px;
+  font-weight: 700;
+}
+.gesture-run-button:disabled {
+  opacity: 0.6;
+}
+.gesture-all-pass,
+.gesture-all-fail {
+  font-size: 11px;
+  font-weight: 700;
+}
+.gesture-all-pass {
+  color: #3c6b3f;
+}
+.gesture-all-fail {
+  color: #b04a36;
+}
+.gesture-reports {
+  display: grid;
+  gap: 8px;
+}
+.gesture-check {
+  border: 1px solid #c6cab8;
+  border-radius: 5px;
+  background: var(--paper);
+  padding: 0 10px;
+}
+.gesture-check.is-pass {
+  border-left: 3px solid #5b7c2c;
+}
+.gesture-check.is-fail {
+  border-left: 3px solid #b04a36;
+}
+.gesture-check > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  list-style: none;
+  min-height: 40px;
+  cursor: pointer;
+  user-select: none;
+  font-size: 12px;
+  font-weight: 700;
+  color: #2c3d2a;
+}
+.gesture-check > summary::-webkit-details-marker {
+  display: none;
+}
+.gesture-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.gesture-chevron {
+  transition: transform 0.15s ease;
+  color: var(--muted);
+}
+.gesture-check[open] .gesture-chevron {
+  transform: rotate(180deg);
+}
+.gesture-brief {
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+.assert-list {
+  list-style: none;
+  display: grid;
+  gap: 7px;
+  margin-bottom: 8px;
+}
+.assert-list li {
+  display: flex;
+  gap: 7px;
+  align-items: flex-start;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.assert-mark {
+  margin-top: 1px;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+}
+.assert-ok .assert-mark {
+  color: #4b7a3c;
+}
+.assert-fail .assert-mark {
+  color: #b04a36;
+}
+.assert-list strong {
+  display: block;
+  font-size: 11.5px;
+  color: #2c3d2a;
+}
+.assert-list small {
+  display: block;
+  color: var(--muted);
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 10px;
+  margin-top: 2px;
+}
+.trace-details {
+  border-top: 1px solid var(--line);
+  padding: 8px 0 10px;
+}
+.trace-details summary {
+  margin-bottom: 6px;
+}
+.trace-details .step-log {
+  max-height: 220px;
+}
+.verify-note {
+  margin-top: 10px;
+  font-size: 10.5px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+.verify-note code {
+  font-family: "IBM Plex Mono", monospace;
+  background: #e3e6d6;
+  padding: 1px 4px;
+  border-radius: 3px;
+}
+.contact-blocked {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: #9a432f;
+  background: #f7e3dc;
+  border: 1px solid #e0b3a6;
+  border-radius: 4px;
+  padding: 8px 10px;
+  margin-bottom: 10px;
+}
+.readout-warn {
+  color: #b04a36 !important;
+  font-weight: 700;
+}
+.archive-item {
+  align-items: flex-start !important;
+  padding: 7px 0;
+}
+.archive-text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.archive-text strong {
+  font-size: 12px;
+}
+.archive-text > span {
+  font-size: 11px;
+  color: var(--muted);
+}
+.archive-hold {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  color: #4b6344;
+  margin-top: 2px;
+}
+@media (max-width: 650px) {
+  .hold-hud {
+    top: 5px;
+    right: 5px;
+    left: auto;
+    max-width: 72%;
+    font-size: 10px;
+    padding: 5px 7px;
+  }
+}

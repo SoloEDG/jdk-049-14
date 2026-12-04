@@ -3,6 +3,7 @@ import { FilterControls } from "@/features/filter";
 import { RailControl } from "@/features/mechanism";
 import { LayerControls } from "@/features/patterns";
 import { Readout } from "@/features/clues";
+import { HoldPanel } from "@/features/hold";
 import { Archive, RoomMap, rooms } from "@/features/progress";
 import { useGame } from "./useGame";
 import { Stage } from "./Stage";
@@ -51,14 +52,23 @@ export function App() {
             mode={s.mode}
             zoom={s.zoom}
             ready={s.reading.ready}
+            hold={s.hold}
             onZoom={s.setZoom}
             onPose={s.pose}
             onScan={s.onScan}
+            onHoldDown={s.holdDown}
+            onHoldMove={s.holdMove}
+            onHoldUp={s.holdUp}
+            onHoldCancel={s.holdCancel}
           />
           <footer className="stage-footer">
             <span>
-              <i className={s.reading.ready ? "ready-dot" : ""} />
-              {s.reading.ready ? "印记可辨识" : "滤片待校合"}
+              <i className={s.reading.ready && s.hold.legal ? "ready-dot" : ""} />
+              {s.reading.ready
+                ? s.hold.legal
+                  ? "印记可辨识 · 接触合法"
+                  : "印记可辨识但接触非法"
+                : "滤片待校合"}
             </span>
             {s.collected && next && (
               <button className="next" onClick={() => s.select(next.id)}>
@@ -74,6 +84,7 @@ export function App() {
         <aside className="instrument" aria-label="操作面板">
           <LayerControls mode={s.mode} onMode={s.setMode} />
           <FilterControls pose={s.run.pose} onPose={s.pose} onReset={s.reset} />
+          <HoldPanel hold={s.hold} />
           <RailControl rail={s.run.rail} onRail={s.setRail} />
           <Readout
             room={s.room}
@@ -81,6 +92,7 @@ export function App() {
             ready={s.reading.ready}
             collected={s.collected}
             quality={s.reading.quality}
+            holdLegal={s.hold.legal}
             onHint={s.hint}
             onScan={() => s.onScan()}
           />

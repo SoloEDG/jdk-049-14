@@ -1,10 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { PointerEvent } from "react";
+import type { PointerEvent as ReactPointerEvent } from "react";
 import { Minus, Plus, ScanLine } from "lucide-react";
 import { clamp, toWorld, viewport } from "@/shared/space";
-import type { LayerMode, Point, Pose, Room, RoomRun } from "@/shared/types";
-import { hitFilter, limitPose, nudge } from "@/features/filter";
+import type {
+  HoldSnapshot,
+  LayerMode,
+  Point,
+  Pose,
+  Room,
+  RoomRun,
+} from "@/shared/types";
+import { hitFilter, nudge } from "@/features/filter";
 import { drawPlate, makeTexture } from "@/features/patterns";
+import { drawHoldOverlay, HoldHud } from "@/features/hold";
 
 interface Props {
   room: Room;
@@ -12,9 +20,18 @@ interface Props {
   mode: LayerMode;
   zoom: number;
   ready: boolean;
+  hold: HoldSnapshot;
   onZoom: (zoom: number) => void;
   onPose: (pose: Pose) => void;
   onScan: (point: Point) => void;
+  onHoldDown: (pointerId: number, at: Point) => void;
+  onHoldMove: (pointerId: number, at: Point) => void;
+  onHoldUp: (pointerId: number) => void;
+  onHoldCancel: (pointerId: number) => void;
+}
+interface PointerInfo {
+  at: Point;
+  moved: boolean;
 }
 export function Stage({
   room,
@@ -22,19 +39,20 @@ export function Stage({
   mode,
   zoom,
   ready,
+  hold,
   onZoom,
   onPose,
   onScan,
+  onHoldDown,
+  onHoldMove,
+  onHoldUp,
+  onHoldCancel,
 }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const drag = useRef<{
-    pointer: number;
-    anchor: Point;
-    pose: Pose;
-    moved: boolean;
-  } | null>(null);
+  const pointers = useRef(new Map<number, PointerInfo>());
   const [size, setSize] = useState({ width: 960, height: 600 });
-  const view = viewport(size.width, size.height, zoom);
+  // 缩放锚点始终是真实持片位置（有触指取材料点均值，否则取片心）。
+  const view = viewport(size.width, size.height, zoom, hold.focus);
   const texture = useMemo(
     () => makeTexture(room, run.rail, run.pose, mode),
     [room, run.rail, run.pose, mode],
@@ -64,8 +82,18 @@ export function Stage({
     ctx.translate(view.x, view.y);
     ctx.scale(view.scale, view.scale);
     drawPlate(ctx, texture, run.pose, ready);
-  }, [size, view.x, view.y, view.scale, texture, run.pose, ready]);
-  function point(event: PointerEvent<HTMLCanvasElement>) {
+    drawHoldOverlay(ctx, run.pose, hold);
+  }, [
+    size,
+    view.x,
+    view.y,
+    view.scale,
+    texture,
+    run.pose,
+    ready,
+    hold,
+  ]);
+  function point(event: ReactPointerEvent<HTMLCanvasElement>) {
     const rect = event.currentTarget.getBoundingClientRect();
     return toWorld(
       { x: event.clientX - rect.left, y: event.clientY - rect.top },
@@ -77,43 +105,43 @@ export function Stage({
       <canvas
         ref={canvas}
         tabIndex={0}
-        aria-label="可拖动滤片的莫尔纹画布"
+        aria-label="可双指拖动与旋转的透明滤片画布"
         onPointerDown={(event) => {
-          if (!event.isPrimary || event.button !== 0) return;
+          if (event.button !== 0) return;
           const anchor = point(event);
           if (mode === "plate" || !hitFilter(anchor, run.pose)) return;
-          event.currentTarget.setPointerCapture(event.pointerId);
-          drag.current = {
-            pointer: event.pointerId,
-            anchor,
-            pose: run.pose,
-            moved: false,
-          };
+          try {
+            event.currentTarget.setPointerCapture(event.pointerId);
+          } catch {
+            // 合成事件或指针已失效时捕获可能抛错；不影响本次接触结算。
+          }
+          pointers.current.set(event.pointerId, { at: anchor, moved: false });
+          onHoldDown(event.pointerId, anchor);
         }}
         onPointerMove={(event) => {
-          const start = drag.current;
-          if (!start || start.pointer !== event.pointerId) return;
+          const info = pointers.current.get(event.pointerId);
+          if (!info) return;
           const where = point(event);
-          const dx = where.x - start.anchor.x,
-            dy = where.y - start.anchor.y;
-          if (!start.moved && Math.hypot(dx, dy) < 2) return;
-          start.moved = true;
-          onPose(
-            limitPose({
-              ...start.pose,
-              x: start.pose.x + dx,
-              y: start.pose.y + dy,
-            }),
-          );
+          if (!info.moved && Math.hypot(where.x - info.at.x, where.y - info.at.y) >= 3) {
+            info.moved = true;
+          }
+          onHoldMove(event.pointerId, where);
         }}
         onPointerUp={(event) => {
-          const start = drag.current;
-          if (!start || start.pointer !== event.pointerId) return;
-          drag.current = null;
-          if (!start.moved) onScan(point(event));
+          const info = pointers.current.get(event.pointerId);
+          pointers.current.delete(event.pointerId);
+          onHoldUp(event.pointerId);
+          if (info && !info.moved) onScan(point(event));
         }}
-        onLostPointerCapture={() => {
-          drag.current = null;
+        onPointerCancel={(event) => {
+          pointers.current.delete(event.pointerId);
+          onHoldCancel(event.pointerId);
+        }}
+        onLostPointerCapture={(event) => {
+          if (pointers.current.has(event.pointerId)) {
+            pointers.current.delete(event.pointerId);
+            onHoldCancel(event.pointerId);
+          }
         }}
         onKeyDown={(event) => {
           if (mode === "plate") return;
@@ -137,6 +165,7 @@ export function Stage({
         <ScanLine size={16} />
         <span>观察台 / {room.code}</span>
       </div>
+      <HoldHud hold={hold} />
       <div className="zoom-control" aria-label="画面缩放">
         <button
           onClick={() => onZoom(clamp(zoom - 0.25, 1, 2))}
@@ -151,7 +180,7 @@ export function Stage({
           onClick={() => onZoom(clamp(zoom + 0.25, 1, 2))}
           disabled={zoom >= 2}
           aria-label="放大"
-          title="放大"
+          title="放大（围绕真实持片位置）"
         >
           <Plus size={17} />
         </button>

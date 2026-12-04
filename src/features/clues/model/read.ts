@@ -1,4 +1,11 @@
-import type { Finding, LayerMode, Point, Room, RoomRun } from "@/shared/types";
+import type {
+  Finding,
+  HoldCapture,
+  LayerMode,
+  Point,
+  Room,
+  RoomRun,
+} from "@/shared/types";
 import { alignment } from "@/features/patterns";
 import { hitFilter } from "@/features/filter";
 import { plateSeated } from "@/features/mechanism";
@@ -26,14 +33,21 @@ export function inspect(room: Room, run: RoomRun, mode: LayerMode) {
   );
   return { center, ready, quality };
 }
+/**
+ * 采集印记。
+ * hold 为当前双触/夹具结算留存的夹持姿态：未达到合法接触状态
+ * （存在夹具穿透等）的可读图一律不采；采到的线索连同当时的夹持姿态一起存档。
+ */
 export function scan(
   room: Room,
   run: RoomRun,
   mode: LayerMode,
   point?: Point,
+  hold?: HoldCapture | null,
 ): Finding | null {
   const reading = inspect(room, run, mode);
   if (!reading.ready) return null;
+  if (hold && !hold.legal) return null;
   if (
     point &&
     Math.hypot(point.x - reading.center.x, point.y - reading.center.y) > 87
@@ -44,5 +58,6 @@ export function scan(
     token: room.token,
     pose: { ...run.pose },
     rail: run.rail,
+    hold: hold ? (JSON.parse(JSON.stringify(hold)) as HoldCapture) : undefined,
   };
 }
